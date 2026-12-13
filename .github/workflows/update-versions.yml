@@ -1,0 +1,35 @@
+name: Update tool versions
+run-name: Check for new pinned tool versions
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Bump pinned versions and open PR
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bump versions
+        id: bump
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/bump-versions.sh
+
+      - name: Push branch and open PR
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          # PRs opened with the default GITHUB_TOKEN don't trigger other workflows (build.yml),
+          # so prefer a PAT / app token when one is configured.
+          GH_TOKEN: ${{ secrets.VERSION_BUMP_TOKEN || github.token }}
+          BRANCH: ${{ steps.bump.outputs.branch }}
+          SUMMARY: ${{ steps.bump.outputs.summary }}
+          BODY: ${{ steps.bump.outputs.body }}
+        run: scripts/open-pr.sh
