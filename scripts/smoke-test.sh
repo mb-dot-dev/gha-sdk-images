@@ -30,7 +30,6 @@ dirmngr --version
 [[ "$(python3 --version)" == "Python 3.15."* ]] || { echo "python3 is not 3.15" >&2; exit 1; }
 python -c 'import ssl, sqlite3, zlib'
 
-# canary build (needed for `bun lint`)
 bun --version
 bunx --version
-[[ "$(bun --revision)" == *canary* ]] || { echo "bun is not a canary build" >&2; exit 1; }
+[[ "$(bun --version)" == 1.5.* ]] || { echo "bun is not 1.5" >&2; exit 1; }
