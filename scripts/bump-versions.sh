@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Bump the pinned tool versions in the Dockerfile to their latest stable releases.
 # Writes changed/branch/summary/body to $GITHUB_OUTPUT when set.
-# Python (minor only, bumped by hand) and Bun (canary, unpinned) are not touched.
+# Python is not touched (minor only, bumped by hand). Bun only moves to the latest patch of its
+# current minor; bump the minor by hand.
 set -euo pipefail
 
 dockerfile=Dockerfile
@@ -15,6 +16,14 @@ gh_latest() {
 aws_cli_latest() {
   git ls-remote --tags --refs https://github.com/aws/aws-cli 'refs/tags/2.*' \
     | sed 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1
+}
+
+# Latest stable patch of the Bun minor currently pinned in the Dockerfile
+bun_latest_patch() {
+  local minor
+  minor=$(sed -nE 's#^ARG BUN_VERSION=([0-9]+\.[0-9]+)\..*$#\1#p' "$dockerfile")
+  git ls-remote --tags --refs https://github.com/oven-sh/bun "refs/tags/bun-v${minor}.*" \
+    | sed 's#.*refs/tags/bun-v##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1
 }
 
 dotnet_latest_sdk() {
@@ -35,6 +44,7 @@ tools=(
   ".NET 10 SDK|ARG DOTNET_10_SDK_VERSION=|$(dotnet_latest_sdk 10.0)"
   ".NET 11 SDK|ARG DOTNET_11_SDK_VERSION=|$(dotnet_latest_sdk 11.0)"
   "SonarScanner for .NET|ARG DOTNET_SONARSCANNER_VERSION=|$(nuget_latest_stable dotnet-sonarscanner)"
+  "Bun|ARG BUN_VERSION=|$(bun_latest_patch)"
 )
 
 changes=()
