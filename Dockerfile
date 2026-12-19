@@ -49,7 +49,7 @@ RUN case "$(dpkg --print-architecture)" in \
     && sam --version
 
 # Install AWS CLI v2 (pinned), arch-matched
-ARG AWS_CLI_VERSION=2.43.7
+ARG AWS_CLI_VERSION=2.44.0
 RUN case "$(dpkg --print-architecture)" in \
         amd64) aws_arch=x86_64 ;; \
         arm64) aws_arch=aarch64 ;; \
