@@ -23,7 +23,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Install uv / uvx from the official Astral image
-COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
 # Install Python as the system Python via uv.
 # Interpreters go to a world-readable dir (not /root) and the python/python3
@@ -49,7 +49,7 @@ RUN case "$(dpkg --print-architecture)" in \
     && sam --version
 
 # Install AWS CLI v2 (pinned), arch-matched
-ARG AWS_CLI_VERSION=2.44.0
+ARG AWS_CLI_VERSION=2.44.5
 RUN case "$(dpkg --print-architecture)" in \
         amd64) aws_arch=x86_64 ;; \
         arm64) aws_arch=aarch64 ;; \
@@ -77,7 +77,7 @@ RUN curl -fsSL https://aka.ms/dotnetup/get-dotnetup.sh | bash \
 
 # Install SonarScanner for .NET (pinned) as a dotnet tool in a world-readable dir on PATH,
 # so `dotnet sonarscanner` works for any user without `dotnet tool install` in the job
-ARG DOTNET_SONARSCANNER_VERSION=12.1.0
+ARG DOTNET_SONARSCANNER_VERSION=12.2.0
 ENV DOTNET_TOOLS_DIR=/opt/dotnet-tools
 ENV PATH="${DOTNET_TOOLS_DIR}:${PATH}"
 RUN dotnet tool install dotnet-sonarscanner --version "${DOTNET_SONARSCANNER_VERSION}" --tool-path "${DOTNET_TOOLS_DIR}" \
