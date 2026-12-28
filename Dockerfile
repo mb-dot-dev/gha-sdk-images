@@ -36,7 +36,7 @@ RUN uv python install "${PYTHON_VERSION}" --default \
     && python --version
 
 # Install AWS SAM CLI (pinned), arch-matched
-ARG SAM_CLI_VERSION=1.175.0
+ARG SAM_CLI_VERSION=1.176.0
 RUN case "$(dpkg --print-architecture)" in \
         amd64) sam_arch=x86_64 ;; \
         arm64) sam_arch=arm64 ;; \
@@ -49,7 +49,7 @@ RUN case "$(dpkg --print-architecture)" in \
     && sam --version
 
 # Install AWS CLI v2 (pinned), arch-matched
-ARG AWS_CLI_VERSION=2.44.5
+ARG AWS_CLI_VERSION=2.44.8
 RUN case "$(dpkg --print-architecture)" in \
         amd64) aws_arch=x86_64 ;; \
         arm64) aws_arch=aarch64 ;; \
